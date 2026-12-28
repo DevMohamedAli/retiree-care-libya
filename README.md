@@ -1,104 +1,50 @@
-# نادي رعاية المتقاعدين وكبار السن — ليبيا
+# Retirees and Seniors Care Club - Libya
 
-تصور أولي لموقع عربي RTL لشركة/نادي يقدم خدمات للمتقاعدين وكبار السن في ليبيا.
+An Arabic (RTL) website concept for a club that serves retirees and older people in Libya: home care and companionship, social services, a club house with daily programmes, and an interest/membership sign-up form whose submissions are stored in PostgreSQL and reviewed through a small admin API.
+
+**Status:** concept / prototype. The front end and the API run locally; a test membership-interest submission was stored in PostgreSQL.
+
+![Home](docs/screenshots/desktop-01.png)
+
+## What was seen working locally
+
+- Responsive one-page site with hero, "about us", services, club spaces (photo gallery of the premises), how the service works, and a membership section.
+- Interest form with full name, age, residence, phone, bank name, nationality, optional notes and a consent checkbox, with client-side validation; submitting it shows a confirmation and stores the request through the API in PostgreSQL.
+- Mobile layout.
+
+## In the code (not verified here)
+
+- Express + TypeScript API: `POST /api/memberships` with Zod validation (verified), admin endpoints to list requests and change their status behind an `ADMIN_API_KEY`, `/health` and readiness checks.
+- PostgreSQL schema in `backend/sql/001_init.sql`, Helmet, CORS, rate limiting and request-size limits.
+- Docker Compose for PostgreSQL + API + front end (`docker-compose.yml`, `docker-compose.prod.yml`).
 
 ## Stack
 
-- Frontend: React + TypeScript + Vite + Tailwind CSS
-- Backend: Express.js + TypeScript
-- Database: PostgreSQL
-- Validation: Zod
-- Security basics: Helmet, CORS, rate limiting, request size limits
-- Containerization: Docker + Docker Compose
+React, TypeScript, Vite, Tailwind CSS; Express, TypeScript, Zod, PostgreSQL; Docker.
 
-## ما تم تنفيذه
-
-- واجهة عربية RTL متجاوبة ومناسبة للموبايل.
-- Hero باستخدام صور المقر التي زود بها المستخدم المشروع.
-- أقسام: من نحن، الخدمات، النادي، كيف تعمل الخدمة، التسجيل.
-- نموذج تسجيل يحتوي: الاسم، العمر، مكان السكن، رقم الهاتف، اسم المصرف، الجنسية، ملاحظات.
-- تحقق من البيانات في الواجهة والخادم.
-- تخزين الطلبات في PostgreSQL.
-- API إداري بسيط لعرض الطلبات وتغيير حالتها باستخدام Admin API Key.
-- Health و readiness endpoints.
-- Docker Compose لتشغيل PostgreSQL + API + Frontend.
-
-## تشغيل سريع عبر Docker
+## Run locally
 
 ```bash
-docker compose up --build
+# with Docker
+docker compose up --build          # site http://localhost:8080, API http://localhost:4000/health
+
+# or manually
+cd backend  && cp .env.example .env && npm install && npm run db:migrate && npm run dev
+cd frontend && cp .env.example .env && npm install && npm run dev   # http://localhost:5173
 ```
 
-ثم افتح:
+Change `ADMIN_API_KEY` and the database password before any real deployment.
 
-- الموقع: http://localhost:8080
-- API health: http://localhost:4000/health
+## Screenshots
 
-> غيّر `ADMIN_API_KEY` وكلمة مرور PostgreSQL قبل أي نشر حقيقي.
+| | |
+|---|---|
+| ![Home](docs/screenshots/desktop-01.png) | ![About](docs/screenshots/desktop-02.png) |
+| ![Services](docs/screenshots/desktop-03.png) | ![Club spaces](docs/screenshots/desktop-04.png) |
+| ![Membership form](docs/screenshots/desktop-05.png) | ![Form submitted](docs/screenshots/desktop-06.png) |
 
-## تشغيل يدوي
+Mobile views: `docs/screenshots/mobile-01.png` ... `mobile-05.png`.
 
-### Backend
+## Full documentation
 
-```bash
-cd backend
-cp .env.example .env
-npm install
-npm run db:migrate
-npm run dev
-```
-
-### Frontend
-
-```bash
-cd frontend
-cp .env.example .env
-npm install
-npm run dev
-```
-
-## API
-
-### POST `/api/memberships`
-
-```json
-{
-  "fullName": "محمد علي السنوسي",
-  "age": 67,
-  "residence": "طرابلس",
-  "phone": "0910000000",
-  "bankName": "مصرف الجمهورية",
-  "nationality": "ليبي",
-  "notes": "مهتم بالنادي والرحلات",
-  "consent": true
-}
-```
-
-### GET `/api/admin/memberships`
-
-Header:
-
-```text
-x-admin-api-key: <ADMIN_API_KEY>
-```
-
-### PATCH `/api/admin/memberships/:id/status`
-
-```json
-{ "status": "CONTACTED" }
-```
-
-القيم المتاحة للحالة: `NEW`, `CONTACTED`, `ACCEPTED`, `CLOSED`.
-
-## ملاحظات قبل الإطلاق
-
-1. استبدل الاسم والشعار وأرقام الهاتف والعنوان بالقيم النهائية.
-2. اربط نموذج الخصوصية بسياسة خصوصية منشورة.
-3. لا تجمع بيانات صحية حساسة في النموذج العام دون أساس قانوني وإجراءات حماية مناسبة.
-4. الخدمات الطبية، توريد الأدوية، الاستيراد، النقل الطبي أو أي نشاط منظم يجب عرضه وتشغيله فقط وفق التراخيص والموافقات المطلوبة فعليًا.
-5. الـ Admin API Key مناسب للنموذج الأولي فقط؛ في الإنتاج استبدله بتسجيل دخول إداري وصلاحيات RBAC.
-6. أضف نسخًا احتياطية مشفرة، TLS، مراقبة، وسياسة احتفاظ بالبيانات قبل الاستخدام الفعلي.
-
-## الصور
-
-الصور داخل `frontend/public/images/` هي الصور التي زود بها المستخدم هذا المشروع، ويجب التأكد من امتلاك حق استخدامها للنشر التجاري.
+The earlier, longer README (setup details, notes and reference) is kept in [README.details.md](README.details.md).
